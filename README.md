@@ -6,7 +6,6 @@
 - `css/style.css` — สไตล์ทั้งหมดของทั้งสองหน้า (สี ตัวอักษร ปุ่ม ตาราง ฟอร์ม ฯลฯ)
 - `fonts/` — ฟอนต์ Mitr (หัวข้อ) และ Anuphan (เนื้อหา) เก็บไว้ในโปรเจกต์ ใช้งานได้แม้ไม่มีอินเทอร์เน็ต
 - `Code.gs` — โค้ด Google Apps Script สำหรับสร้างแท็บ `members`, `books`, `borrow_records` และเชื่อมต่อ Google Sheets (`1YZHmtYCW2W1-o0coeD70gstXvFgq8k-ZgOf7A7FG2AE`)
-
 ## บัญชีทดสอบ
 - **User (สมาชิก):** `noppadol@student.ac.th` / `123456`
 - **Admin (ผู้ดูแลระบบ):** `admin@library.local` / `admin123`
