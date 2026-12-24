@@ -1,7 +1,6 @@
 /**
  * Google Apps Script Backend สำหรับระบบยืม-คืนหนังสือ (ห้องสมุดแผนก IT)
  * Spreadsheet ID: 1YZHmtYCW2W1-o0coeD70gstXvFgq8k-ZgOf7A7FG2AE
-
  * วิธีใช้งาน:
  * 1. เปิด Google Sheets -> ส่วนขยาย (Extensions) -> Apps Script
  * 2. วางโค้ดนี้ลงในไฟล์ Code.gs แล้วกดบันทึก
