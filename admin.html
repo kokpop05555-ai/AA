@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e7eaee" />
+  <meta name="description" content="ระบบยืม-คืนหนังสือ ห้องสมุดแผนกเทคโนโลยีสารสนเทศ" />
+  <title>ระบบยืม-คืนหนังสือ | ห้องสมุดแผนก IT</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='3' y='6' width='8' height='22' fill='%23101b2d'/%3E%3Crect x='13' y='10' width='8' height='18' fill='%232336c4'/%3E%3Crect x='23' y='4' width='8' height='24' fill='%23f6c928'/%3E%3Crect x='1' y='28' width='32' height='4' fill='%23101b2d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="admin-page">
+  <div id="toast-container" class="toasts" aria-live="polite"></div>
+  
+  <div id="app-shell">
+    <div id="content-wrapper">
+      <header id="app-header" class="topbar">
+        <div class="topbar-main">
+          <button type="button" id="btn-mobile-menu" class="icon-btn menu-btn hidden" aria-label="เปิดเมนู" tabindex="-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <button type="button" id="top-brand" data-nav="home" class="brand">
+            <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="6" width="8" height="22" fill="#101b2d"/><rect x="13" y="10" width="8" height="18" fill="#2336c4"/><rect x="23" y="4" width="8" height="24" fill="#f6c928" stroke="#101b2d" stroke-width="1.5"/><rect x="1" y="28" width="32" height="4" fill="#101b2d"/></svg>
+            <span class="brand-text">
+              <span class="brand-name">ห้องสมุดแผนก IT</span>
+              <span id="top-brand-sub" class="brand-sub">ระบบยืม-คืนหนังสือ</span>
+            </span>
+          </button>
+          <!-- ชื่อหน้า: ซ่อนไว้ให้โปรแกรมอ่านหน้าจอและสคริปต์ใช้ -->
+          <div class="sr-only">
+            <span id="header-page-icon-wrap"><i id="header-page-icon"></i></span>
+            <span id="header-page-title">ห้องสมุดแผนก IT</span>
+            <span id="header-page-subtitle"></span>
+          </div>
+          <div class="topbar-right">
+            <button type="button" id="btn-sheets" class="chip-btn" aria-label="เชื่อมต่อ Google Sheets" title="เชื่อมต่อฐานข้อมูล Google Sheets">
+              <span id="sheets-dot" class="dot"></span>
+              <span class="chip-label">Sheets</span>
+            </button>
+            <div id="header-auth-area" class="auth-area"></div>
+          </div>
+        </div>
+        <nav id="desktop-nav" class="tabs tabs-scroll" aria-label="เมนูหลัก"></nav>
+        <div id="mobile-nav" class="hidden"></div>
+      </header>
+
+      <main id="app-main"></main>
+      <nav id="bottom-nav" class="hidden"></nav>
+
+      <footer class="foot">
+        <div class="wrap">ห้องสมุดแผนกเทคโนโลยีสารสนเทศ ระบบยืม-คืนหนังสือ</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- เชื่อมต่อ Google Sheets -->
+  <div id="sheets-modal" class="dialog-back hidden" role="dialog" aria-modal="true" aria-labelledby="sheets-title">
+    <div class="dialog">
+      <div class="dialog-head">
+        <div>
+          <h2 id="sheets-title">เชื่อมต่อฐานข้อมูล Google Sheets</h2>
+          <p id="sheets-status-text">สถานะ: ยังไม่ได้ใส่ Web App URL (ใช้ข้อมูลจำลองในเครื่อง)</p>
+        </div>
+        <button type="button" id="btn-close-sheets" class="icon-btn" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
+
+      <div class="dialog-note">
+        <b>Spreadsheet ID ที่ผูกไว้</b>
+        <div class="row">
+          <code>1YZHmtYCW2W1-o0coeD70gstXvFgq8k-ZgOf7A7FG2AE</code>
+          <a href="https://docs.google.com/spreadsheets/d/1YZHmtYCW2W1-o0coeD70gstXvFgq8k-ZgOf7A7FG2AE/edit" target="_blank" rel="noopener noreferrer" class="btn-text">เปิดชีต</a>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="input-gas-url">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+        <input type="url" id="input-gas-url" class="input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        <p class="hint">วาง URL จากขั้นตอน Deploy ใน Apps Script (นำไฟล์ <code>Code.gs</code> ไปวางแล้วรัน <code>setupSheets</code> เพื่อสร้าง 3 แท็บอัตโนมัติ)</p>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="btn-save-load-sheets" class="btn btn-primary btn-sm">บันทึกและดึงข้อมูลจาก Sheets</button>
+        <button type="button" id="btn-push-sheets" class="btn btn-sm">ส่งข้อมูลทั้งหมดขึ้น Sheets</button>
+        <button type="button" id="btn-setup-sheets" class="btn btn-sm">สั่งสร้างแท็บ (setupSheets)</button>
+        <button type="button" id="btn-disconnect-sheets" class="btn btn-sm btn-off">ยกเลิกเชื่อมต่อ</button>
+      </div>
+
+      <div class="dialog-steps">
+        <b>วิธีติดตั้งแบบย่อ (ไฟล์ Code.gs อยู่ในชุดไฟล์นี้)</b>
+        <ol>
+          <li>เปิด Google Sheets แล้วไปที่ ส่วนขยาย (Extensions) &rarr; Apps Script</li>
+          <li>วางโค้ดจาก <code>Code.gs</code> แล้วกดบันทึก</li>
+          <li>เลือกฟังก์ชัน <code>setupSheets</code> แล้วกด Run (สร้างแท็บ members, books, borrow_records อัตโนมัติ)</li>
+          <li>กด Deploy &rarr; New deployment &rarr; Web app (Execute as: Me, Who has access: Anyone)</li>
+          <li>คัดลอก URL มาวางในช่องด้านบนแล้วกดบันทึก</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ยืนยันยืม/คืน -->
+  <div id="confirm-modal" class="dialog-back hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="dialog sm">
+      <div class="confirm-grid">
+        <div id="confirm-icon"></div>
+        <div>
+          <h3 id="confirm-title"></h3>
+          <p id="confirm-message"></p>
+        </div>
+      </div>
+      <div id="confirm-extra"></div>
+      <div class="dialog-actions end">
+        <button type="button" id="confirm-cancel" class="btn">ยกเลิก</button>
+        <button type="button" id="confirm-ok" class="btn btn-primary">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'it_library_db_v2';
+
+      function getTodayStr(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return d.toISOString().split('T')[0];
+      }
+
+      function createSeedData() {
+        return {
+          members: [
+            {
+              member_id: 'ADM-001',
+              full_name: 'ผู้ดูแลระบบห้องสมุด',
+              email: 'admin@library.local',
+              password: 'admin123',
+              phone: '02-000-0001',
+              role: 'admin',
+              created_at: '2026-01-10'
+            },
+            {
+              member_id: 'MEM-001',
+              full_name: 'นายนพดล สุขดิษฐ์',
+              email: 'noppadol@student.ac.th',
+              password: '123456',
+              phone: '081-234-5678',
+              role: 'member',
+              created_at: '2026-02-01'
+            },
+            {
+              member_id: 'MEM-002',
+              full_name: 'นายวีรภัทร ดิสโต',
+              email: 'weerapat@student.ac.th',
+              password: '123456',
+              phone: '082-345-6789',
+              role: 'member',
+              created_at: '2026-02-05'
+            },
+            {
+              member_id: 'MEM-003',
+              full_name: 'นายภาณุพงศ์ ซานตัน',
+              email: 'panupong@student.ac.th',
+              password: '123456',
+              phone: '083-456-7890',
+              role: 'member',
+              created_at: '2026-02-12'
+            }
+          ],
+          books: [
+            {
+              book_id: 'BK-001',
+              isbn: '978-616-08-2235-5',
+              title: 'ระบบฐานข้อมูล (Database Systems) ฉบับปรับปรุงเพิ่มเติม',
+              author: 'โอภาส เอี่ยมสิริวงศ์',
+              publisher: 'ซีเอ็ดยูเคชั่น',
+              pages: 472,
+              year: '2015',
+              shelf: 'ชั้น A1-01',
+              category: 'ฐานข้อมูล',
+              status: 'available',
+              added_at: '2026-01-15'
+            },
+            {
+              book_id: 'BK-002',
+              isbn: '978-616-08-3276-7',
+              title: 'วิทยาการคอมพิวเตอร์และเทคโนโลยีสารสนเทศ',
+              author: 'โอภาส เอี่ยมสิริวงศ์',
+              publisher: 'ซีเอ็ดยูเคชั่น',
+              pages: 468,
+              year: '2018',
+              shelf: 'ชั้น A1-02',
+              category: 'เทคโนโลยีสารสนเทศ',
+              status: 'borrowed',
+              added_at: '2026-01-18'
+            },
+            {
+              book_id: 'BK-003',
+              isbn: '978-616-08-3397-9',
+              title: 'การเขียนโปรแกรมด้วย Python สำหรับผู้เริ่มต้น',
+              author: 'บัญชา ปะสีละเตสัง',
+              publisher: 'ซีเอ็ดยูเคชั่น',
+              pages: 380,
+              year: '2019',
+              shelf: 'ชั้น B2-01',
+              category: 'การเขียนโปรแกรม',
+              status: 'available',
+              added_at: '2026-01-22'
+            },
+            {
+              book_id: 'BK-004',
+              isbn: '978-616-08-2707-7',
+              title: 'เครือข่ายคอมพิวเตอร์และการสื่อสาร (ฉบับปรับปรุงเพิ่มเติม)',
+              author: 'โอภาส เอี่ยมสิริวงศ์',
+              publisher: 'ซีเอ็ดยูเคชั่น',
+              pages: 540,
+              year: '2016',
+              shelf: 'ชั้น C1-01',
+              category: 'เครือข่าย',
+              status: 'borrowed',
+              added_at: '2026-02-02'
+            },
+            {
+              book_id: 'BK-005',
+              isbn: '978-616-26-2641-8',
+              title: 'บริหารและจัดการฐานข้อมูลด้วย SQL Server 2019',
+              author: 'ปิยะ นากสงค์ และคณะ',
+              publisher: 'ซิมพลิฟาย',
+              pages: 480,
+              year: '2021',
+              shelf: 'ชั้น A1-03',
+              category: 'ฐานข้อมูล',
+              status: 'available',
+              added_at: '2026-02-08'
+            },
+            {
+              book_id: 'BK-006',
+              isbn: '978-616-82-8241-0',
+              title: 'Fundamentals of Data Engineering (ฉบับแปลไทย)',
+              author: 'Joe Reis, Matt Housley (แปล: วราภรณรณ์ พรหมวิอินทร์)',
+              publisher: 'คอร์ฟังก์ชั่น',
+              pages: 392,
+              year: '2024',
+              shelf: 'ชั้น D1-01',
+              category: 'วิทยาการข้อมูล',
+              status: 'available',
+              added_at: '2026-02-14'
+            },
+            {
+              book_id: 'BK-007',
+              isbn: '978-616-26-2602-9',
+              title: 'คอมพิวเตอร์และเทคโนโลยีสารสนเทศ',
+              author: 'ดร.ภัควริศ เกื้อกูล',
+              publisher: 'ซิมพลิฟาย',
+              pages: 312,
+              year: '2020',
+              shelf: 'ชั้น A2-01',
+              category: 'เทคโนโลยีสารสนเทศ',
+              status: 'available',
+              added_at: '2026-02-18'
+            },
+            {
+              book_id: 'BK-008',
+              isbn: '978-616-26-2773-6',
+              title: 'พัฒนาเว็บไซต์สมัยใหม่ด้วย HTML5 CSS+JavaScript+Bootstrap',
+              author: 'กองบรรณาธิการ สนพ.ซิมพลิฟาย',
+              publisher: 'ซิมพลิฟาย',
+              pages: null,
+              year: '-',
+              shelf: 'ชั้น B1-02',
+              category: 'พัฒนาเว็บ',
+              status: 'available',
+              added_at: '2026-02-20'
+            }
+          ],
+          borrow_records: [
+            {
+              record_id: 'BR-001',
+              member_id: 'MEM-001',
+              book_id: 'BK-002',
+              borrow_date: getTodayStr(-3),
+              due_date: getTodayStr(4),
+              return_date: null,
+              status: 'borrowed'
+            },
+            {
+              record_id: 'BR-002',
+              member_id: 'MEM-002',
+              book_id: 'BK-004',
+              borrow_date: getTodayStr(-1),
+              due_date: getTodayStr(6),
+              return_date: null,
+              status: 'borrowed'
+            },
+            {
+              record_id: 'BR-003',
+              member_id: 'MEM-001',
+              book_id: 'BK-001',
+              borrow_date: getTodayStr(-12),
+              due_date: getTodayStr(-5),
+              return_date: getTodayStr(-6),
+              status: 'returned'
+            }
+          ]
+        };
+      }
+
+      let db = loadDb();
+      let state = {
+        view: 'admin_login',
+        currentUser: null,
+        searchQuery: '',
+        categoryFilter: 'all',
+        statusFilter: 'all',
+        historyFilter: 'all',
+        mobileMenuOpen: false
+      };
+      let pendingConfirmAction = null;
+
+      function loadDb() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.members) && Array.isArray(parsed.books) && Array.isArray(parsed.borrow_records)) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          // Ignore storage access errors in restricted environments
+        }
+        return createSeedData();
+      }
+
+      function saveDb() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwk965BBT0qj_tha_ZZe0uC_UyWudXQ6RO0z-65pJWHg94XLDTNX9l8XQQlrD70tcND/exec';
+      const GAS_URL_KEY = 'it_library_gas_url_v1';
+      let gasUrl = loadGasUrl();
+
+      function loadGasUrl() {
+        try {
+          return localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
+        } catch (err) {
+          return DEFAULT_GAS_URL;
+        }
+      }
+
+      function saveGasUrl(url) {
+        gasUrl = url.trim();
+        try {
+          if (gasUrl) localStorage.setItem(GAS_URL_KEY, gasUrl);
+          else localStorage.removeItem(GAS_URL_KEY);
+        } catch (err) {}
+        updateSheetsIndicator();
+      }
+
+      function updateSheetsIndicator() {
+        const dot = document.getElementById('sheets-dot');
+        const statusText = document.getElementById('sheets-status-text');
+        if (dot) {
+          dot.className = gasUrl ? 'dot is-on' : 'dot';
+        }
+        if (statusText) {
+          statusText.textContent = gasUrl
+            ? 'สถานะ: เชื่อมต่อ Web App URL แล้ว (ซิงค์กับ Google Sheets)'
+            : 'สถานะ: ยังไม่ได้ใส่ Web App URL (ใช้ข้อมูลจำลองในเครื่อง)';
+        }
+      }
+
+      async function callGasPost(payload) {
+        if (!gasUrl || !gasUrl.startsWith('https://')) return null;
+        try {
+          const res = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            showToast((data && data.error) ? `ซิงค์ Sheets ไม่สำเร็จ: ${data.error}` : 'ซิงค์ Sheets ไม่สำเร็จ', 'warning');
+          }
+          return data;
+        } catch (err) {
+          showToast('บันทึกในเครื่องแล้ว แต่ไม่สามารถส่งขึ้น Google Sheets ได้ในขณะนี้', 'warning');
+          return null;
+        }
+      }
+
+      async function pullFromSheets(silent = false) {
+        if (!gasUrl || !gasUrl.startsWith('https://')) {
+          showToast('กรุณาวาง Google Apps Script Web App URL (https://...) ก่อน', 'warning');
+          return;
+        }
+        try {
+          if (!silent) showToast('กำลังดึงข้อมูลจาก Google Sheets...', 'info');
+          const sep = gasUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${gasUrl}${sep}action=getAll`);
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.members) && Array.isArray(data.books) && Array.isArray(data.borrow_records)) {
+            db = {
+              members: data.members,
+              books: data.books,
+              borrow_records: data.borrow_records
+            };
+            saveDb();
+            render();
+            if (!silent) showToast(`ดึงข้อมูลสำเร็จ: หนังสือ ${db.books.length} เล่ม, สมาชิก ${db.members.length} คน`, 'success');
+          } else {
+            if (!silent) showToast((data && data.error) ? data.error : 'รูปแบบข้อมูลจาก Sheets ไม่ถูกต้อง', 'error');
+          }
+        } catch (err) {
+          if (!silent) showToast('ไม่สามารถเชื่อมต่อ URL นี้ได้ ตรวจสอบการ Deploy แบบ Anyone และลองเปิดจาก Live Server', 'error');
+        }
+      }
+
+      async function pushAllToSheets() {
+        if (!gasUrl || !gasUrl.startsWith('https://')) {
+          showToast('กรุณาวาง Web App URL ก่อนส่งข้อมูล', 'warning');
+          return;
+        }
+        showToast('กำลังส่งข้อมูลทั้งหมดขึ้น Google Sheets...', 'info');
+        const data = await callGasPost({
+          action: 'syncAll',
+          members: db.members,
+          books: db.books,
+          borrow_records: db.borrow_records
+        });
+        if (data && data.ok) {
+          showToast('ส่งข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อยแล้ว', 'success');
+        }
+      }
+
+      async function triggerSetupSheets() {
+        if (!gasUrl || !gasUrl.startsWith('https://')) {
+          showToast('กรุณาวาง Web App URL ก่อนสั่งสร้างแท็บ', 'warning');
+          return;
+        }
+        showToast('กำลังสั่งสร้างแท็บ members, books, borrow_records...', 'info');
+        const data = await callGasPost({ action: 'setup' });
+        if (data && data.ok) {
+          showToast(data.message || 'สร้างแท็บทั้ง 3 หน้าเรียบร้อยแล้ว', 'success');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `toast ${['success', 'error', 'warning', 'info'].includes(type) ? type : 'info'}`;
+        toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('leaving');
+          setTimeout(() => toast.remove(), 260);
+        }, 3600);
+      }
+
+      function openConfirm({ title, message, icon = 'book-plus', okText = 'ยืนยัน', okClass = '', extraHtml = '', onConfirm }) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        const isReturn = icon === 'book-check';
+        document.getElementById('confirm-icon').innerHTML = `<div class="stamp ${isReturn ? 'return' : ''}" aria-hidden="true">${isReturn ? 'คืน' : 'ยืม'}</div>`;
+        document.getElementById('confirm-extra').innerHTML = extraHtml;
+        const okBtn = document.getElementById('confirm-ok');
+        okBtn.textContent = okText;
+        okBtn.className = 'btn btn-primary';
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+        okBtn.focus();
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        pendingConfirmAction = null;
+      }
+
+      function getMemberById(id) {
+        return db.members.find(m => m.member_id === id);
+      }
+
+      function getBookById(id) {
+        return db.books.find(b => b.book_id === id);
+      }
+
+      function getActiveBorrowByBook(bookId) {
+        return db.borrow_records.find(r => r.book_id === bookId && r.status === 'borrowed');
+      }
+
+      function getCategories() {
+        return [...new Set(db.books.map(b => b.category))];
+      }
+
+      function navigate(view) {
+        // Role guards for admin routes
+        const adminViews = ['admin_members', 'admin_add_book', 'admin_borrowed'];
+        if (adminViews.includes(view) && (!state.currentUser || state.currentUser.role !== 'admin')) {
+          showToast('กรุณาเข้าสู่ระบบผู้ดูแลระบบก่อนใช้งานหน้านี้', 'warning');
+          state.view = 'admin_login';
+        } else if (['return', 'history'].includes(view) && !state.currentUser) {
+          showToast('กรุณาเข้าสู่ระบบสมาชิกก่อนใช้งานหน้านี้', 'warning');
+          state.view = 'login';
+        } else {
+          state.view = view;
+        }
+        state.mobileMenuOpen = false;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function getNavItems() {
+        const user = state.currentUser;
+        if (user && user.role === 'admin') {
+          return [
+            { id: 'home', label: 'หน้าหลัก', icon: 'home' },
+            { id: 'books', label: 'หนังสือ', icon: 'library' },
+            { id: 'admin_borrowed', label: 'ถูกยืม', icon: 'book-marked' },
+            { id: 'admin_add_book', label: 'เพิ่มหนังสือ', icon: 'plus-circle' },
+            { id: 'admin_members', label: 'สมาชิก', icon: 'users' }
+          ];
+        }
+        if (user && user.role === 'member') {
+          return [
+            { id: 'home', label: 'หน้าหลัก', icon: 'home' },
+            { id: 'books', label: 'หนังสือ', icon: 'library' },
+            { id: 'borrow', label: 'ยืมหนังสือ', icon: 'book-plus' },
+            { id: 'return', label: 'คืนหนังสือ', icon: 'book-check' },
+            { id: 'history', label: 'ประวัติ', icon: 'history' }
+          ];
+        }
+        return [
+          { id: 'home', label: 'หน้าหลัก', icon: 'home' },
+          { id: 'books', label: 'หนังสือ', icon: 'library' },
+          { id: 'borrow', label: 'ยืมหนังสือ', icon: 'book-plus' },
+          { id: 'register', label: 'สมัครสมาชิก', icon: 'user-plus' }
+        ];
+      }
+
+      function isAdminShell() {
+        return ['admin_login', 'admin_dashboard', 'admin_members', 'admin_add_book', 'admin_borrowed'].includes(state.view) ||
+               (state.currentUser && state.currentUser.role === 'admin' && state.view !== 'home');
+      }
+
+      const SPINES_SVG = '<svg class="spines" viewBox="0 0 440 200" aria-hidden="true" focusable="false">' +
+        '<rect x="8" y="68" width="34" height="118" fill="#f8f8f5"/><rect x="8" y="96" width="34" height="8" fill="#2336c4"/>' +
+        '<rect x="46" y="34" width="26" height="152" fill="#f6c928"/>' +
+        '<rect x="76" y="86" width="40" height="100" fill="#101b2d"/><rect x="82" y="104" width="28" height="22" fill="#f8f8f5"/>' +
+        '<rect x="120" y="46" width="30" height="140" fill="#6a7ce8"/><rect x="120" y="70" width="30" height="6" fill="#f8f8f5"/>' +
+        '<rect x="154" y="22" width="36" height="164" fill="#f8f8f5"/><rect x="154" y="140" width="36" height="10" fill="#101b2d"/>' +
+        '<rect x="194" y="76" width="28" height="110" fill="#c22e25"/>' +
+        '<rect x="226" y="38" width="42" height="148" fill="#f6c928"/><rect x="232" y="56" width="30" height="20" fill="#101b2d"/>' +
+        '<rect x="272" y="62" width="30" height="124" fill="#101b2d"/>' +
+        '<rect x="306" y="28" width="36" height="158" fill="#6a7ce8"/><rect x="306" y="150" width="36" height="8" fill="#f6c928"/>' +
+        '<rect x="346" y="80" width="28" height="106" fill="#f8f8f5"/>' +
+        '<rect x="382" y="50" width="30" height="136" fill="#f6c928" transform="rotate(9 412 186)"/>' +
+        '<rect x="0" y="186" width="440" height="14" fill="#101b2d"/></svg>';
+
+      /* ---------- ตัวช่วยแสดงผล ---------- */
+      const ICON_SEARCH = '<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+      const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+      const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const CAT_COLORS = {
+        'ฐานข้อมูล': '#2336c4',
+        'เครือข่าย': '#0d8b84',
+        'พัฒนาเว็บ': '#7b3fbf',
+        'การเขียนโปรแกรม': '#d98a00',
+        'วิทยาการข้อมูล': '#c2307a',
+        'เทคโนโลยีสารสนเทศ': '#4a5a70'
+      };
+      const CAT_FALLBACK = ['#2336c4', '#0d8b84', '#7b3fbf', '#d98a00', '#c2307a', '#4a5a70', '#17734a', '#b5442b'];
+
+      function catColor(category) {
+        const key = String(category || '').trim();
+        if (CAT_COLORS[key]) return CAT_COLORS[key];
+        let h = 0;
+        for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+        return CAT_FALLBACK[h % CAT_FALLBACK.length];
+      }
+
+      function fmtDate(value) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''));
+        if (!m) return value ? String(value) : '-';
+        return `${Number(m[3])} ${TH_MONTHS[Number(m[2]) - 1] || ''} ${Number(m[1]) + 543}`;
+      }
+
+      function daysLeft(due) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(due ?? ''));
+        if (!m) return null;
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        const t = new Date();
+        t.setHours(0, 0, 0, 0);
+        return Math.round((d - t) / 86400000);
+      }
+
+      function dueText(n) {
+        if (n === null) return '';
+        if (n < 0) return `เกินกำหนด ${-n} วัน`;
+        if (n === 0) return 'ครบกำหนดวันนี้';
+        return `เหลือ ${n} วัน`;
+      }
+
+      function renderCallNo(book) {
+        return `<span class="callno" style="--cat:${catColor(book.category)}"><b>${escapeHtml(book.shelf || 'ไม่ระบุชั้นวาง')}</b><span>${escapeHtml(book.category || '-')}</span></span>`;
+      }
+
+      function renderNav() {
+        const $ = (id) => document.getElementById(id);
+        const adminShell = isAdminShell();
+        const isAdmin = !!(state.currentUser && state.currentUser.role === 'admin');
+        const items = adminShell
+          ? (isAdmin
+              ? [
+                  { id: 'admin_borrowed', label: 'ถูกยืม' },
+                  { id: 'admin_add_book', label: 'เพิ่มหนังสือ' },
+                  { id: 'admin_members', label: 'สมาชิก' },
+                  { id: 'books', label: 'คลังหนังสือ' }
+                ]
+              : [])
+          : getNavItems();
+
+        const titles = { home: 'หน้าหลัก', books: 'รายการหนังสือ', borrow: 'ยืมหนังสือ', return: 'คืนหนังสือ', history: 'ประวัติการยืม-คืน', login: 'เข้าสู่ระบบ', admin_login: 'เข้าสู่ระบบผู้ดูแลระบบ', register: 'สมัครสมาชิก', admin_borrowed: 'รายการถูกยืม', admin_add_book: 'เพิ่มหนังสือ', admin_members: 'สมาชิก' };
+        document.title = `${titles[state.view] || 'ห้องสมุดแผนก IT'} | ${adminShell ? 'Admin Panel' : 'ห้องสมุดแผนก IT'}`;
+        if ($('header-page-title')) $('header-page-title').textContent = titles[state.view] || 'ห้องสมุดแผนก IT';
+
+        $('top-brand').setAttribute('data-nav', adminShell ? (isAdmin ? 'admin_borrowed' : 'admin_login') : 'home');
+        $('top-brand-sub').textContent = adminShell ? 'ระบบจัดการผู้ดูแลห้องสมุด' : 'ระบบยืม-คืนหนังสือออนไลน์';
+
+        const nav = $('desktop-nav');
+        nav.classList.toggle('hidden', items.length === 0);
+        nav.innerHTML = items.map(item => {
+          const active = state.view === item.id;
+          return `<button type="button" data-nav="${item.id}" class="tab${active ? ' active' : ''}"${active ? ' aria-current="page"' : ''}>${item.label}</button>`;
+        }).join('');
+
+        const authArea = $('header-auth-area');
+        if (state.currentUser) {
+          const roleLabel = isAdmin ? 'ผู้ดูแลระบบ' : 'สมาชิกห้องสมุด';
+          authArea.innerHTML = `
+            <div class="who"><b>${escapeHtml(state.currentUser.full_name)}</b><span class="${isAdmin ? 'is-admin' : ''}">${roleLabel}</span></div>
+            <button type="button" id="btn-logout" class="btn btn-sm">ออกจากระบบ</button>`;
+        } else if (adminShell) {
+          authArea.innerHTML = `<button type="button" data-nav="home" class="btn btn-sm">กลับหน้าผู้ใช้</button>`;
+        } else {
+          authArea.innerHTML = `
+            <button type="button" data-nav="login" class="btn btn-sm btn-primary">เข้าสู่ระบบ</button>
+            <button type="button" data-nav="admin_login" class="btn btn-sm hide-sm">แอดมิน</button>`;
+        }
+      }
+
+      function renderBookCover(book) {
+        return `<div class="cover plain" style="--cat:${catColor(book.category)}" role="img" aria-label="สันหนังสือ ${escapeHtml(book.title)}"><span class="sp">${escapeHtml(book.book_id)}</span></div>`;
+      }
+
+      function renderStatusBadge(status) {
+        if (status === 'available') {
+          return `<span class="state">ว่าง</span>`;
+        }
+        return `<span class="state out">ถูกยืม</span>`;
+      }
+
+      function renderHomeView() {
+        const totalBooks = db.books.length;
+        const availableBooks = db.books.filter(b => b.status === 'available').length;
+        const borrowedBooks = totalBooks - availableBooks;
+        const memberCount = db.members.filter(m => m.role === 'member').length;
+        const user = state.currentUser;
+        const shelfBooks = db.books.slice().reverse().slice(0, 10);
+
+        let desk;
+        if (user && user.role === 'member') {
+          const mine = db.borrow_records.filter(r => r.member_id === user.member_id && r.status === 'borrowed');
+          desk = `
+            <aside class="deskcard" aria-label="หนังสือที่คุณยืมอยู่">
+              <h2>หนังสือที่คุณยืมอยู่</h2>
+              ${mine.length ? `
+                <ul class="deskcard-list">
+                  ${mine.slice(0, 3).map(rec => {
+                    const book = getBookById(rec.book_id);
+                    const n = daysLeft(rec.due_date);
+                    return `<li><b>${escapeHtml(book ? book.title : rec.book_id)}</b><span class="due-in ${n !== null && n < 0 ? 'late' : ''}">${escapeHtml(dueText(n))}</span><small>กำหนดคืน ${escapeHtml(fmtDate(rec.due_date))}</small></li>`;
+                  }).join('')}
+                </ul>
+                <button type="button" data-nav="return" class="btn btn-sm">ไปหน้าคืนหนังสือ</button>
+              ` : `<p>ตอนนี้ไม่มีเล่มที่ค้างคืน เลือกเล่มจากชั้นด้านล่างได้เลย</p>`}
+            </aside>`;
+        } else if (user && user.role === 'admin') {
+          desk = `
+            <aside class="deskcard" aria-label="สถานะห้องสมุด">
+              <h2>วันนี้ที่เคาน์เตอร์</h2>
+              <p>มีสมาชิก ${memberCount} คน และมีหนังสือกำลังถูกยืม ${borrowedBooks} เล่ม</p>
+              <button type="button" data-nav="admin_borrowed" class="btn btn-sm">เปิดรายการถูกยืม</button>
+            </aside>`;
+        } else {
+          desk = `
+            <aside class="deskcard" aria-label="เข้าสู่ระบบ">
+              <h2>ยังไม่ได้เข้าสู่ระบบ</h2>
+              <p>ดูรายการหนังสือได้เลย แต่ต้องเข้าสู่ระบบด้วยบัญชีสมาชิกก่อนจึงจะยืมได้</p>
+              <button type="button" data-nav="login" class="btn btn-sm">เข้าสู่ระบบ</button>
+            </aside>`;
+        }
+
+        return `
+          <div class="wrap hero">
+            <div>
+              <h1>ห้องสมุดแผนก<br />เทคโนโลยีสารสนเทศ</h1>
+              <p class="hero-lead">มีหนังสือ <strong>${totalBooks}</strong> เล่ม ว่างให้ยืม <strong>${availableBooks}</strong> เล่ม และกำลังถูกยืม <strong>${borrowedBooks}</strong> เล่ม</p>
+              <p class="hero-rule">เช็กสถานะ ยืม-คืน และค้นหาตำราเรียนได้จากที่นี่ กำหนดคืนภายใน 7 วัน</p>
+              <div class="hero-actions">
+                <button type="button" data-nav="books" class="btn btn-primary">รายการหนังสือ</button>
+              </div>
+            </div>
+            ${desk}
+          </div>
+
+          <section class="bookcase on-blue" aria-label="หนังสือล่าสุด">
+            <div class="wrap">
+              <div class="bookcase-head">
+                <h2>หนังสือล่าสุด</h2>
+                <button type="button" data-nav="books" class="btn-text">ดูทั้งหมด (${totalBooks})</button>
+              </div>
+            </div>
+            <div class="shelf-wrap">
+              <div class="shelf">
+                ${shelfBooks.map((book, i) => {
+                  const out = book.status !== 'available';
+                  return `
+                    <button type="button" class="shelf-book${out ? ' is-out' : ''}" data-borrow-book="${escapeHtml(book.book_id)}" style="--i:${i}">
+                      <span class="shelf-cover plain" style="--cat:${catColor(book.category)}"><span class="sp">${escapeHtml(book.book_id)}</span>${out ? '<span class="tape">ถูกยืม</span>' : ''}</span>
+                      <span class="shelf-label"><b>${escapeHtml(book.shelf || '-')}</b><span>${escapeHtml(book.title)}</span></span>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderLoginView(isAdminMode = false) {
+        return `
+          <div class="auth">
+            <div class="auth-panel on-blue">
+              <div>
+                <h2>${isAdminMode ? 'ส่วนของผู้ดูแลระบบห้องสมุด' : 'ยืมหนังสือ IT ของแผนกได้จากหน้านี้'}</h2>
+                <p>${isAdminMode ? 'เพิ่มหนังสือ ดูรายชื่อสมาชิก และรับคืนหนังสือได้จากบัญชีผู้ดูแลระบบ' : 'สมาชิกเลือกเล่มที่ว่างแล้วกดยืม ดูกำหนดคืนและประวัติของตัวเองได้ในที่เดียว'}</p>
+              </div>
+              ${SPINES_SVG}
+            </div>
+            <div class="auth-body">
+              <div class="membercard">
+                <div class="membercard-head">
+                  <h1>${isAdminMode ? 'เข้าสู่ระบบผู้ดูแลระบบ' : 'เข้าสู่ระบบสมาชิก'}</h1>
+                  <small>${isAdminMode ? 'จัดการสมาชิก หนังสือ และรับคืน' : 'ยืม-คืน และดูประวัติของฉัน'}</small>
+                </div>
+                <form id="${isAdminMode ? 'form-admin-login' : 'form-member-login'}" autocomplete="on">
+                  <div class="field">
+                    <label for="login-email">อีเมล</label>
+                    <input id="login-email" class="input" type="email" name="email" required placeholder="${isAdminMode ? 'admin@library.local' : 'noppadol@student.ac.th'}" autocomplete="username" />
+                  </div>
+                  <div class="field">
+                    <label for="login-password">รหัสผ่าน</label>
+                    <input id="login-password" class="input" type="password" name="password" required placeholder="กรอกรหัสผ่าน" autocomplete="current-password" />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
+                </form>
+                <div class="membercard-foot">
+                  <div class="row switch">
+                    ${isAdminMode ? `
+                      <button type="button" data-nav="login" class="btn-text">กลับไปเข้าสู่ระบบสมาชิก</button>
+                    ` : `
+                      <button type="button" data-nav="register" class="btn-text">สมัครสมาชิกใหม่</button>
+                      <button type="button" data-nav="admin_login" class="btn-text">เข้าสู่ระบบแอดมิน</button>
+                    `}
+                  </div>
+                  <div class="demo">
+                    <p>บัญชีสำหรับทดลองใช้</p>
+                    <div class="demo-row">
+                      <button type="button" id="${isAdminMode ? 'btn-fill-admin' : 'btn-fill-member'}" class="btn btn-sm">กรอกบัญชีทดสอบ</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRegisterView() {
+        return `
+          <div class="auth">
+            <div class="auth-panel on-blue">
+              <div>
+                <h2>สมัครสมาชิกใหม่ แล้วเลือกเล่มที่อยากอ่าน</h2>
+                <p>กรอกข้อมูลสี่ช่อง ระบบจะพาเข้าหน้าแรกทันทีหลังสมัครเสร็จ</p>
+              </div>
+              ${SPINES_SVG}
+            </div>
+            <div class="auth-body">
+              <div class="membercard">
+                <div class="membercard-head">
+                  <h1>สมัครสมาชิกใหม่</h1>
+                  <small>กรอกข้อมูลเพื่อเริ่มใช้งาน</small>
+                </div>
+                <form id="form-register" autocomplete="on">
+                  <div class="field">
+                    <label for="reg-name">ชื่อ-นามสกุล</label>
+                    <input id="reg-name" class="input" type="text" name="full_name" required placeholder="เช่น นพดล สุขใจ" autocomplete="name" />
+                  </div>
+                  <div class="field">
+                    <label for="reg-email">อีเมล</label>
+                    <input id="reg-email" class="input" type="email" name="email" required placeholder="example@student.ac.th" autocomplete="email" />
+                  </div>
+                  <div class="field">
+                    <label for="reg-phone">เบอร์โทรศัพท์</label>
+                    <input id="reg-phone" class="input" type="tel" name="phone" required placeholder="08x-xxx-xxxx" autocomplete="tel" />
+                  </div>
+                  <div class="field">
+                    <label for="reg-pass">รหัสผ่าน</label>
+                    <input id="reg-pass" class="input" type="password" name="password" minlength="4" required placeholder="ตั้งรหัสผ่าน" autocomplete="new-password" />
+                    <span class="hint">อย่างน้อย 4 ตัวอักษร</span>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-block">ยืนยันการสมัครสมาชิก</button>
+                </form>
+                <div class="membercard-foot">
+                  <div class="row switch">
+                    <span>มีบัญชีอยู่แล้ว?</span>
+                    <button type="button" data-nav="login" class="btn-text">เข้าสู่ระบบ</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBooksView(borrowOnlyMode = false) {
+        const categories = getCategories();
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = db.books.filter(b => {
+          const matchQ = !q || String(b.title ?? '').toLowerCase().includes(q) || String(b.author ?? '').toLowerCase().includes(q) || String(b.book_id ?? '').toLowerCase().includes(q) || String(b.isbn ?? '').toLowerCase().includes(q) || String(b.publisher ?? '').toLowerCase().includes(q);
+          const matchCat = state.categoryFilter === 'all' || b.category === state.categoryFilter;
+          const matchStatus = state.statusFilter === 'all' || b.status === state.statusFilter;
+          return matchQ && matchCat && matchStatus;
+        });
+        const isAdminUser = !!(state.currentUser && state.currentUser.role === 'admin');
+
+        return `
+          <div class="wrap page">
+            <div class="page-head">
+              <div>
+                <h1>${borrowOnlyMode ? 'ยืมหนังสือ' : 'รายการหนังสือ'}</h1>
+                <p>${borrowOnlyMode ? 'กำหนดคืนภายใน 7 วัน เลือกเล่มที่ว่างแล้วกดยืม' : 'ค้นหาจากชื่อ ผู้แต่ง สำนักพิมพ์ หรือ ISBN'}</p>
+              </div>
+              <div class="tally">พบ ${filtered.length} จาก ${db.books.length} เล่ม</div>
+            </div>
+
+            <div class="search-panel finder">
+              <div class="search-input-shell">
+                ${ICON_SEARCH}
+                <input type="text" id="input-search-books" value="${escapeHtml(state.searchQuery)}" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง รหัส ISBN" aria-label="ค้นหาหนังสือ" autocomplete="off" />
+              </div>
+              <div class="filter-row">
+                <select id="select-category" class="select" aria-label="กรองตามหมวดหมู่">
+                  <option value="all">ทุกหมวดหมู่</option>
+                  ${categories.map(cat => `<option value="${escapeHtml(cat)}" ${state.categoryFilter === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
+                </select>
+                <select id="select-status" class="select" aria-label="กรองตามสถานะ">
+                  <option value="all" ${state.statusFilter === 'all' ? 'selected' : ''}>ทุกสถานะ</option>
+                  <option value="available" ${state.statusFilter === 'available' ? 'selected' : ''}>ว่าง (ยืมได้)</option>
+                  <option value="borrowed" ${state.statusFilter === 'borrowed' ? 'selected' : ''}>ถูกยืมแล้ว</option>
+                </select>
+              </div>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="empty">
+                <h2>ไม่พบหนังสือที่ตรงกับเงื่อนไข</h2>
+                <p>ลองเปลี่ยนคำค้นหา หมวดหมู่ หรือสถานะ</p>
+              </div>
+            ` : `
+              <ul class="ledger">
+                ${filtered.map(book => {
+                  const activeRec = getActiveBorrowByBook(book.book_id);
+                  const borrower = activeRec ? getMemberById(activeRec.member_id) : null;
+                  const avail = book.status === 'available';
+                  return `
+                    <li class="entry">
+                      ${renderBookCover(book)}
+                      <div class="entry-main">
+                        <h3>${escapeHtml(book.title)}</h3>
+                        <p class="by">${escapeHtml(book.author)}</p>
+                        <p class="meta">
+                          <span>${escapeHtml(book.publisher || '-')}</span>
+                          ${book.year && book.year !== '-' ? `<span>ปี ${escapeHtml(book.year)}</span>` : ''}
+                          ${book.pages ? `<span>${escapeHtml(book.pages)} หน้า</span>` : ''}
+                        </p>
+                        <p class="isbn">ISBN ${escapeHtml(book.isbn)}</p>
+                        ${activeRec && borrower && isAdminUser ? `<span class="borrower">ยืมโดย ${escapeHtml(borrower.full_name)} คืน ${escapeHtml(fmtDate(activeRec.due_date))}</span>` : ''}
+                      </div>
+                      <div class="entry-tag">${renderCallNo(book)}</div>
+                      <div class="entry-state">${renderStatusBadge(book.status)}</div>
+                      <div class="entry-act">
+                        <button type="button" data-borrow-book="${escapeHtml(book.book_id)}" class="btn btn-sm ${avail ? 'btn-primary' : 'btn-off'}">${avail ? 'ยืมเล่มนี้' : 'ไม่ว่าง'}</button>
+                      </div>
+                    </li>
+                  `;
+                }).join('')}
+              </ul>
+            `}
+          </div>
+        `;
+      }
+
+      function renderReturnView() {
+        const user = state.currentUser;
+        const myActive = db.borrow_records.filter(r => r.member_id === user.member_id && r.status === 'borrowed');
+
+        return `
+          <div class="wrap page">
+            <div class="page-head">
+              <div>
+                <h1>คืนหนังสือ</h1>
+                <p>รายการหนังสือที่ ${escapeHtml(user.full_name)} กำลังยืมอยู่ในปัจจุบัน</p>
+              </div>
+              <div class="tally ${myActive.length ? 'is-yellow' : ''}">ค้างคืน ${myActive.length} เล่ม</div>
+            </div>
+
+            ${myActive.length === 0 ? `
+              <div class="empty">
+                <h2>ไม่มีหนังสือที่ค้างคืน</h2>
+                <p>เมื่อยืมหนังสือแล้ว ใบกำหนดส่งจะมาอยู่ที่หน้านี้</p>
+                <button type="button" data-nav="borrow" class="btn btn-primary btn-sm">ไปเลือกหนังสือ</button>
+              </div>
+            ` : `
+              <div class="slips">
+                ${myActive.map(rec => {
+                  const book = getBookById(rec.book_id) || { book_id: rec.book_id, title: rec.book_id, author: '', category: '' };
+                  const n = daysLeft(rec.due_date);
+                  return `
+                    <article class="slip">
+                      ${renderBookCover(book)}
+                      <div>
+                        <p class="slip-id">รายการ ${escapeHtml(rec.record_id)}</p>
+                        <h3>${escapeHtml(book.title)}</h3>
+                        ${book.author ? `<p class="slip-info">${escapeHtml(book.author)}</p>` : ''}
+                        <p class="slip-info">ยืมเมื่อ ${escapeHtml(fmtDate(rec.borrow_date))}</p>
+                      </div>
+                      <div class="due ${n !== null && n < 0 ? 'late' : ''}">
+                        <div><small>กำหนดคืน</small><b>${escapeHtml(fmtDate(rec.due_date))}</b></div>
+                        <div class="due-left">${escapeHtml(dueText(n))}</div>
+                      </div>
+                      <button type="button" data-return-record="${escapeHtml(rec.record_id)}" class="btn btn-primary">ยืนยันการคืนหนังสือ</button>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderHistoryView() {
+        const user = state.currentUser;
+        const records = db.borrow_records
+          .filter(r => user.role === 'admin' ? true : r.member_id === user.member_id)
+          .filter(r => state.historyFilter === 'all' || r.status === state.historyFilter)
+          .slice()
+          .reverse();
+
+        return `
+          <div class="wrap page">
+            <div class="page-head">
+              <div>
+                <h1>ประวัติการยืม-คืน</h1>
+                <p>รายการทั้งหมดของ ${escapeHtml(user.full_name)} จากตาราง borrow_records</p>
+              </div>
+              <select id="select-history-filter" class="select" aria-label="กรองตามสถานะ">
+                <option value="all" ${state.historyFilter === 'all' ? 'selected' : ''}>ทั้งหมด</option>
+                <option value="borrowed" ${state.historyFilter === 'borrowed' ? 'selected' : ''}>กำลังยืม</option>
+                <option value="returned" ${state.historyFilter === 'returned' ? 'selected' : ''}>คืนแล้ว</option>
+              </select>
+            </div>
+
+            <div class="table-scroll">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>รหัสรายการ</th>
+                    <th>หนังสือ</th>
+                    <th>วันที่ยืม</th>
+                    <th>กำหนดคืน</th>
+                    <th>วันที่คืนจริง</th>
+                    <th>สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${records.length === 0 ? `
+                    <tr><td colspan="6" class="empty-row">ยังไม่มีประวัติการยืม-คืนหนังสือ</td></tr>
+                  ` : records.map(rec => {
+                    const book = getBookById(rec.book_id);
+                    return `
+                      <tr>
+                        <td class="t-id" data-label="รหัสรายการ">${escapeHtml(rec.record_id)}</td>
+                        <td class="t-title" data-label="หนังสือ">${escapeHtml(book ? book.title : rec.book_id)}</td>
+                        <td class="nowrap" data-label="วันที่ยืม">${escapeHtml(fmtDate(rec.borrow_date))}</td>
+                        <td class="nowrap" data-label="กำหนดคืน">${escapeHtml(fmtDate(rec.due_date))}</td>
+                        <td class="nowrap" data-label="วันที่คืนจริง">${rec.return_date ? escapeHtml(fmtDate(rec.return_date)) : '-'}</td>
+                        <td class="nowrap" data-label="สถานะ">${rec.status === 'returned' ? '<span class="state done">คืนแล้ว</span>' : '<span class="state out">กำลังยืม</span>'}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdminMembersView() {
+        const members = db.members.filter(m => m.role === 'member');
+        return `
+          <div class="wrap page">
+            <div class="page-head">
+              <div>
+                <h1>ข้อมูลสมาชิก</h1>
+                <p>รายชื่อสมาชิกทั้งหมดจากตาราง members พร้อมจำนวนหนังสือที่กำลังยืม</p>
+              </div>
+              <div class="tally">สมาชิกทั้งหมด ${members.length} คน</div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>รหัสสมาชิก</th>
+                    <th>ชื่อ-นามสกุล</th>
+                    <th>อีเมล</th>
+                    <th>เบอร์โทรศัพท์</th>
+                    <th>วันที่สมัคร</th>
+                    <th class="t-center">กำลังยืม</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${members.length === 0 ? `<tr><td colspan="6" class="empty-row">ยังไม่มีสมาชิก</td></tr>` : members.map(m => {
+                    const activeCount = db.borrow_records.filter(r => r.member_id === m.member_id && r.status === 'borrowed').length;
+                    return `
+                      <tr>
+                        <td class="t-id" data-label="รหัสสมาชิก">${escapeHtml(m.member_id)}</td>
+                        <td class="t-title" data-label="ชื่อ-นามสกุล">${escapeHtml(m.full_name)}</td>
+                        <td data-label="อีเมล">${escapeHtml(m.email)}</td>
+                        <td class="nowrap" data-label="เบอร์โทรศัพท์">${escapeHtml(m.phone)}</td>
+                        <td class="nowrap" data-label="วันที่สมัคร">${escapeHtml(fmtDate(m.created_at))}</td>
+                        <td class="t-center" data-label="กำลังยืม"><span class="count-pill ${activeCount > 0 ? 'has' : ''}">${activeCount} เล่ม</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdminAddBookView() {
+        const categories = getCategories();
+        return `
+          <div class="wrap page">
+            <div class="page-head">
+              <div>
+                <h1>เพิ่มหนังสือใหม่</h1>
+                <p>บันทึกเข้าตาราง books สถานะเริ่มต้นคือ "ว่าง (ยืมได้)"</p>
+              </div>
+            </div>
+
+            <div class="form-sheet">
+              <form id="form-add-book" class="form-grid">
+                <div class="field">
+                  <label for="ab-title">ชื่อหนังสือ *</label>
+                  <input id="ab-title" class="input" type="text" name="title" required placeholder="เช่น คู่มือการพัฒนาแอปด้วย Flutter" />
+                </div>
+                <div class="form-grid two">
+                  <div class="field">
+                    <label for="ab-author">ผู้แต่ง *</label>
+                    <input id="ab-author" class="input" type="text" name="author" required placeholder="เช่น อ.สมศักดิ์ รักงาน" />
+                  </div>
+                  <div class="field">
+                    <label for="ab-isbn">รหัส ISBN *</label>
+                    <input id="ab-isbn" class="input" type="text" name="isbn" required placeholder="978-616-xxx-xxxx" />
+                  </div>
+                </div>
+                <div class="form-grid two">
+                  <div class="field">
+                    <label for="ab-publisher">สำนักพิมพ์</label>
+                    <input id="ab-publisher" class="input" type="text" name="publisher" placeholder="เช่น ซีเอ็ดยูเคชั่น" />
+                  </div>
+                  <div class="field">
+                    <label for="ab-shelf">ตำแหน่งชั้นวาง</label>
+                    <input id="ab-shelf" class="input" type="text" name="shelf" placeholder="เช่น ชั้น A1-04" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="ab-category">หมวดหมู่ *</label>
+                  <input id="ab-category" class="input" type="text" name="category" list="category-options" required placeholder="เลือกหรือพิมพ์หมวดหมู่ใหม่" />
+                  <datalist id="category-options">
+                    ${categories.map(c => `<option value="${escapeHtml(c)}"></option>`).join('')}
+                  </datalist>
+                </div>
+                <div class="form-actions">
+                  <button type="button" data-nav="borrow" class="btn">ยกเลิก</button>
+                  <button type="submit" class="btn btn-primary">บันทึกหนังสือ</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdminBorrowedView() {
+        const activeRecords = db.borrow_records.filter(r => r.status === 'borrowed').slice().reverse();
+        return `
+          <div class="wrap page">
+            <div class="page-head">
+              <div>
+                <h1>รายการหนังสือที่ถูกยืม</h1>
+                <p>ตรวจสอบผู้ยืม กำหนดคืน และกดรับคืนหนังสือได้ทันที</p>
+              </div>
+              <div class="tally is-yellow">กำลังถูกยืม ${activeRecords.length} เล่ม</div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>รหัสรายการ</th>
+                    <th>หนังสือ</th>
+                    <th>ผู้ยืม</th>
+                    <th>วันที่ยืม</th>
+                    <th>กำหนดคืน</th>
+                    <th class="t-right">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${activeRecords.length === 0 ? `
+                    <tr><td colspan="6" class="empty-row">ไม่มีหนังสือที่ถูกยืมในขณะนี้</td></tr>
+                  ` : activeRecords.map(rec => {
+                    const book = getBookById(rec.book_id);
+                    const member = getMemberById(rec.member_id);
+                    const n = daysLeft(rec.due_date);
+                    return `
+                      <tr>
+                        <td class="t-id" data-label="รหัสรายการ">${escapeHtml(rec.record_id)}</td>
+                        <td class="t-title" data-label="หนังสือ">${escapeHtml(book ? book.title : rec.book_id)}<small>${escapeHtml(rec.book_id)}</small></td>
+                        <td data-label="ผู้ยืม">${escapeHtml(member ? member.full_name : rec.member_id)}<small>${escapeHtml(member ? member.email : '')}</small></td>
+                        <td class="nowrap" data-label="วันที่ยืม">${escapeHtml(fmtDate(rec.borrow_date))}</td>
+                        <td class="nowrap" data-label="กำหนดคืน"><b>${escapeHtml(fmtDate(rec.due_date))}</b><small${n !== null && n < 0 ? ' style="color:var(--red);font-weight:700"' : ''}>${escapeHtml(dueText(n))}</small></td>
+                        <td class="t-right nowrap" data-label="จัดการ">
+                          <button type="button" data-return-record="${escapeHtml(rec.record_id)}" class="btn btn-sm btn-primary">รับคืนหนังสือ</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function handleBorrowClick(bookId) {
+        const book = getBookById(bookId);
+        if (!book) return;
+
+        if (!state.currentUser) {
+          showToast('กรุณาเข้าสู่ระบบสมาชิกก่อนยืมหนังสือ', 'warning');
+          navigate('login');
+          return;
+        }
+        if (state.currentUser.role === 'admin') {
+          showToast('บัญชีผู้ดูแลระบบไม่สามารถยืมหนังสือได้ กรุณาเข้าสู่ระบบด้วยบัญชีสมาชิก', 'info');
+          return;
+        }
+        if (book.status !== 'available') {
+          showToast(`ไม่สามารถยืมได้: "${book.title}" ถูกยืมไปแล้ว`, 'error');
+          return;
+        }
+
+        const dueDate = getTodayStr(7);
+        openConfirm({
+          title: 'ยืนยันการยืมหนังสือ',
+          message: `ต้องการยืมหนังสือ "${book.title}" ใช่หรือไม่?`,
+          icon: 'book-plus',
+          okText: 'ยืนยันการยืม',
+          extraHtml: `<div class="dialog-note">
+            <div>ผู้ยืม: <strong>${escapeHtml(state.currentUser.full_name)}</strong></div>
+            <div>วันที่ยืม: ${escapeHtml(fmtDate(getTodayStr(0)))}</div>
+            <div>กำหนดส่งคืน: <strong>${escapeHtml(fmtDate(dueDate))}</strong> (7 วัน)</div>
+          </div>`,
+          onConfirm: () => {
+            const nextNum = db.borrow_records.length + 1;
+            const recId = 'BR-' + String(nextNum).padStart(3, '0');
+            db.borrow_records.push({
+              record_id: recId,
+              member_id: state.currentUser.member_id,
+              book_id: book.book_id,
+              borrow_date: getTodayStr(0),
+              due_date: dueDate,
+              return_date: null,
+              status: 'borrowed'
+            });
+            book.status = 'borrowed';
+            saveDb();
+            callGasPost({ action: 'borrowBook', record: db.borrow_records[db.borrow_records.length - 1] });
+            closeConfirm();
+            showToast(`ยืมหนังสือ "${book.title}" สำเร็จ (รหัส ${recId})`, 'success');
+            render();
+          }
+        });
+      }
+
+      function handleReturnClick(recordId) {
+        const rec = db.borrow_records.find(r => r.record_id === recordId);
+        if (!rec || rec.status !== 'borrowed') return;
+        const book = getBookById(rec.book_id);
+
+        openConfirm({
+          title: 'ยืนยันการคืนหนังสือ',
+          message: `บันทึกการคืนหนังสือ "${book ? book.title : rec.book_id}" ใช่หรือไม่?`,
+          icon: 'book-check',
+          okText: 'ยืนยันการคืน',
+          onConfirm: () => {
+            rec.status = 'returned';
+            rec.return_date = getTodayStr(0);
+            if (book) book.status = 'available';
+            saveDb();
+            callGasPost({ action: 'returnBook', record_id: rec.record_id, book_id: rec.book_id, return_date: rec.return_date });
+            closeConfirm();
+            showToast(`คืนหนังสือ "${book ? book.title : rec.book_id}" เรียบร้อยแล้ว`, 'success');
+            render();
+          }
+        });
+      }
+
+      function render() {
+        renderNav();
+        const main = document.getElementById('app-main');
+        const changed = main.dataset.view !== state.view;
+        main.dataset.view = state.view;
+        main.classList.toggle('entering', changed);
+        switch (state.view) {
+          case 'login': main.innerHTML = renderLoginView(false); break;
+          case 'admin_login': main.innerHTML = renderLoginView(true); break;
+          case 'register': main.innerHTML = renderRegisterView(); break;
+          case 'books': main.innerHTML = renderBooksView(false); break;
+          case 'borrow': main.innerHTML = renderBooksView(true); break;
+          case 'return': main.innerHTML = renderReturnView(); break;
+          case 'history': main.innerHTML = renderHistoryView(); break;
+          case 'admin_members': main.innerHTML = renderAdminMembersView(); break;
+          case 'admin_add_book': main.innerHTML = renderAdminAddBookView(); break;
+          case 'admin_borrowed': main.innerHTML = renderAdminBorrowedView(); break;
+          default: main.innerHTML = renderHomeView();
+        }
+        attachViewEvents();
+      }
+
+      function attachViewEvents() {
+        // Logout
+        const logoutBtn = document.getElementById('btn-logout');
+        if (logoutBtn) {
+          logoutBtn.addEventListener('click', () => {
+            state.currentUser = null;
+            showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+            navigate('home');
+          });
+        }
+
+        // Fill demo buttons
+        const fillMember = document.getElementById('btn-fill-member');
+        if (fillMember) {
+          fillMember.addEventListener('click', () => {
+            const f = document.getElementById('form-member-login');
+            f.email.value = 'noppadol@student.ac.th';
+            f.password.value = '123456';
+          });
+        }
+        const fillAdmin = document.getElementById('btn-fill-admin');
+        if (fillAdmin) {
+          fillAdmin.addEventListener('click', () => {
+            const f = document.getElementById('form-admin-login');
+            f.email.value = 'admin@library.local';
+            f.password.value = 'admin123';
+          });
+        }
+
+        // Member login
+        const memberLoginForm = document.getElementById('form-member-login');
+        if (memberLoginForm) {
+          memberLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = e.target.email.value.trim().toLowerCase();
+            const password = e.target.password.value;
+            const user = db.members.find(m => m.email.toLowerCase() === email && m.password === password && m.role === 'member');
+            if (!user) {
+              showToast('อีเมลหรือรหัสผ่านสมาชิกไม่ถูกต้อง', 'error');
+              return;
+            }
+            state.currentUser = user;
+            showToast(`ยินดีต้อนรับ ${user.full_name}`, 'success');
+            navigate('home');
+          });
+        }
+
+        // Admin login
+        const adminLoginForm = document.getElementById('form-admin-login');
+        if (adminLoginForm) {
+          adminLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = e.target.email.value.trim().toLowerCase();
+            const password = e.target.password.value;
+            const admin = db.members.find(m => m.email.toLowerCase() === email && m.password === password && m.role === 'admin');
+            if (!admin) {
+              showToast('อีเมลหรือรหัสผ่านผู้ดูแลระบบไม่ถูกต้อง', 'error');
+              return;
+            }
+            state.currentUser = admin;
+            showToast('เข้าสู่ระบบผู้ดูแลระบบสำเร็จ', 'success');
+            navigate('admin_borrowed');
+          });
+        }
+
+        // Register
+        const registerForm = document.getElementById('form-register');
+        if (registerForm) {
+          registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const full_name = e.target.full_name.value.trim();
+            const email = e.target.email.value.trim().toLowerCase();
+            const phone = e.target.phone.value.trim();
+            const password = e.target.password.value;
+            if (!full_name || !email || !phone || password.length < 4) {
+              showToast('กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้อง', 'error');
+              return;
+            }
+            if (db.members.some(m => m.email.toLowerCase() === email)) {
+              showToast('อีเมลนี้ถูกใช้งานแล้ว กรุณาใช้อีเมลอื่น', 'error');
+              return;
+            }
+            const nextNum = db.members.filter(m => m.role === 'member').length + 1;
+            const newMember = {
+              member_id: 'MEM-' + String(nextNum).padStart(3, '0'),
+              full_name,
+              email,
+              password,
+              phone,
+              role: 'member',
+              created_at: getTodayStr(0)
+            };
+            db.members.push(newMember);
+            saveDb();
+            callGasPost({ action: 'addMember', data: newMember });
+            state.currentUser = newMember;
+            showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ${full_name}`, 'success');
+            navigate('home');
+          });
+        }
+
+        // Add book
+        const addBookForm = document.getElementById('form-add-book');
+        if (addBookForm) {
+          addBookForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = e.target.title.value.trim();
+            const author = e.target.author.value.trim();
+            const isbn = e.target.isbn.value.trim();
+            const category = e.target.category.value.trim();
+            const publisher = e.target.publisher ? e.target.publisher.value.trim() : '';
+            const shelf = e.target.shelf ? e.target.shelf.value.trim() : '';
+            if (!title || !author || !isbn || !category) {
+              showToast('กรุณากรอกข้อมูลหนังสือให้ครบทุกช่อง', 'error');
+              return;
+            }
+            const nextNum = db.books.length + 1;
+            const newBook = {
+              book_id: 'BK-' + String(nextNum).padStart(3, '0'),
+              isbn,
+              title,
+              author,
+              publisher: publisher || 'ไม่ระบุ',
+              pages: null,
+              year: '-',
+              shelf: shelf || 'ไม่ระบุชั้นวาง',
+              category,
+              status: 'available',
+              added_at: getTodayStr(0)
+            };
+            db.books.push(newBook);
+            saveDb();
+            callGasPost({ action: 'addBook', data: newBook });
+            showToast(`เพิ่มหนังสือ "${title}" สำเร็จ (${newBook.book_id})`, 'success');
+            navigate('books');
+          });
+        }
+
+        // Search & filters
+        const searchInput = document.getElementById('input-search-books');
+        if (searchInput) {
+          searchInput.addEventListener('input', (e) => {
+            const pos = e.target.selectionStart;
+            state.searchQuery = e.target.value;
+            render();
+            const nextInput = document.getElementById('input-search-books');
+            if (nextInput) {
+              nextInput.focus();
+              nextInput.setSelectionRange(pos, pos);
+            }
+          });
+        }
+        const catSelect = document.getElementById('select-category');
+        if (catSelect) {
+          catSelect.addEventListener('change', (e) => {
+            state.categoryFilter = e.target.value;
+            render();
+          });
+        }
+        const statusSelect = document.getElementById('select-status');
+        if (statusSelect) {
+          statusSelect.addEventListener('change', (e) => {
+            state.statusFilter = e.target.value;
+            render();
+          });
+        }
+        const histSelect = document.getElementById('select-history-filter');
+        if (histSelect) {
+          histSelect.addEventListener('change', (e) => {
+            state.historyFilter = e.target.value;
+            render();
+          });
+        }
+      }
+
+      // Global delegated click events
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+          navigate(navBtn.getAttribute('data-nav'));
+          return;
+        }
+        const borrowBtn = e.target.closest('[data-borrow-book]');
+        if (borrowBtn) {
+          handleBorrowClick(borrowBtn.getAttribute('data-borrow-book'));
+          return;
+        }
+        const returnBtn = e.target.closest('[data-return-record]');
+        if (returnBtn) {
+          handleReturnClick(returnBtn.getAttribute('data-return-record'));
+          return;
+        }
+      });
+
+      // Header static buttons
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        state.mobileMenuOpen = !state.mobileMenuOpen;
+        renderNav();
+      });
+
+      // Google Sheets modal controls
+      const sheetsModal = document.getElementById('sheets-modal');
+      const gasInput = document.getElementById('input-gas-url');
+      document.getElementById('btn-sheets').addEventListener('click', () => {
+        gasInput.value = gasUrl;
+        updateSheetsIndicator();
+        sheetsModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-sheets').addEventListener('click', () => sheetsModal.classList.add('hidden'));
+      sheetsModal.addEventListener('click', (e) => { if (e.target === sheetsModal) sheetsModal.classList.add('hidden'); });
+      document.getElementById('btn-save-load-sheets').addEventListener('click', () => {
+        saveGasUrl(gasInput.value);
+        pullFromSheets();
+      });
+      document.getElementById('btn-push-sheets').addEventListener('click', () => {
+        saveGasUrl(gasInput.value);
+        pushAllToSheets();
+      });
+      document.getElementById('btn-setup-sheets').addEventListener('click', () => {
+        saveGasUrl(gasInput.value);
+        triggerSetupSheets();
+      });
+      document.getElementById('btn-disconnect-sheets').addEventListener('click', () => {
+        saveGasUrl('');
+        gasInput.value = '';
+        showToast('ยกเลิกการเชื่อมต่อ Google Sheets แล้ว (สลับเป็นโหมดข้อมูลในเครื่อง)', 'info');
+      });
+      updateSheetsIndicator();
+
+
+      document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+      });
+      document.getElementById('confirm-modal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('confirm-modal')) closeConfirm();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!document.getElementById('confirm-modal').classList.contains('hidden')) closeConfirm();
+        sheetsModal.classList.add('hidden');
+      });
+
+      // Initial render
+      render();
+      // Auto-sync live data from Google Sheets on load
+      if (gasUrl && gasUrl.startsWith('https://')) {
+        pullFromSheets(true);
+      }
+    })();
+  </script>
+</body>
+</html>
